@@ -1,0 +1,87 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: codewise-aigent
+
+  # Docker环境数据库配置
+  datasource:
+    url: jdbc:postgresql://postgres:5432/codewise_db
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  # JPA配置
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+
+  # Docker环境Redis配置
+  data:
+    redis:
+      host: redis
+      port: 6379
+      password: ""
+      timeout: 2000ms
+      database: 0
+
+  # Docker环境RabbitMQ配置
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+
+  # AI配置 (OpenRouter)
+  ai:
+    openai:
+      api-key: ${OPENROUTER_API_KEY:your-api-key-here}
+      base-url: https://openrouter.ai/api/v1
+      chat:
+        options:
+          model: microsoft/wizardlm-2-8x22b
+          temperature: 0.7
+          max-tokens: 2000
+      embedding:
+        options:
+          model: text-embedding-ada-002
+
+# MCP配置
+mcp:
+  server:
+    enabled: true
+  client:
+    enabled: true
+
+# 自定义配置
+app:
+  document:
+    chunk-size: 1000
+    overlap-size: 200
+  analysis:
+    timeout: 30000
+  rabbitmq:
+    queue:
+      document-processing: document.processing.queue
+    exchange:
+      document: document.exchange
+    routing-key:
+      process: document.process
+
+# 日志配置
+logging:
+  level:
+    io.codewise.aigent: DEBUG
+    org.springframework.ai: DEBUG
+    org.springframework.amqp: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
